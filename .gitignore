@@ -1,0 +1,39 @@
+# --- Build artifacts ---
+build/
+*.o
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.exe
+*.so
+*.dylib
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# --- Logs / scratch ---
+*.log
+/tmp/
+/scratch/
+
+# --- Test outputs (not the canonical KAT in spec/test_vectors.h) ---
+tests/test_argon2_debug
+tests/test_p
+tests/test_g
+tests/test_b2
+
+# Local experiments
+*.bak
+*.orig
+
+# Bench results from your own machine — keep one or two as exemplars in the
+# repo, but ignore further accumulation locally.
+# (Comment this out to track all runs in your fork.)
+# bench/results/*.json

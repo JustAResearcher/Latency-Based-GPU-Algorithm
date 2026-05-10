@@ -1,0 +1,23 @@
+{
+  "_comment": "Sample of what a community submission looks like. Replace with your run's output, then add power_watts and notes.",
+  "gpux_version": "v0.1",
+  "timestamp_utc": "2026-05-09T03:47:53Z",
+  "os": "Windows 10.0.26200.0",
+  "cpu": "AMD Ryzen 9 9950X3D",
+  "driver_version": "595.97",
+  "measurement": {
+    "device": "NVIDIA GeForce RTX 5090",
+    "compute_capability": "sm_120",
+    "sm_count": 170,
+    "vram_gib": 31.84,
+    "algorithm": "GPUx-v0.1",
+    "batch_size": 65536,
+    "threads_per_block": 64,
+    "duration_s": 60.04,
+    "nonces": 75399168,
+    "hashrate_hps": 1255029.33
+  },
+  "power_watts": 410,
+  "ambient_temp_c": 22,
+  "notes": "Stock clocks, no power limit. Steady-state for 60s, no throttling."
+}

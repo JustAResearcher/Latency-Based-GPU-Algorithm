@@ -1,0 +1,20 @@
+﻿{
+    "gpux_version":  "v0.1",
+    "timestamp_utc":  "2026-05-09T03:53:43.4338211Z",
+    "os":  "Windows 10.0.26200.0",
+    "cpu":  "AMD Ryzen 9 9950X3D 16-Core Processor          ",
+    "driver_version":  "595.97",
+    "cuda_runtime":  null,
+    "measurement":  {
+                        "device":  "NVIDIA GeForce RTX 5090",
+                        "compute_capability":  "sm_120",
+                        "sm_count":  170,
+                        "vram_gib":  31.84,
+                        "algorithm":  "GPUx-v0.1",
+                        "batch_size":  65536,
+                        "threads_per_block":  64,
+                        "duration_s":  30.03,
+                        "nonces":  42336256,
+                        "hashrate_hps":  1409938.74
+                    }
+}
