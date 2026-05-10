@@ -33,6 +33,9 @@ tests/test_b2
 *.bak
 *.orig
 
+# Release artifacts (uploaded to GitHub Releases, not the repo)
+dist/
+
 # Bench results from your own machine — keep one or two as exemplars in the
 # repo, but ignore further accumulation locally.
 # (Comment this out to track all runs in your fork.)

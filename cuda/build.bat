@@ -4,8 +4,9 @@ REM Loads MSVC environment then invokes nvcc.
 
 setlocal
 
-REM Adjust GPU_ARCH for your card. Defaults sweep Ampere..Blackwell.
-if "%GPU_ARCH%"=="" set GPU_ARCH=-gencode=arch=compute_80,code=sm_80 -gencode=arch=compute_86,code=sm_86 -gencode=arch=compute_89,code=sm_89 -gencode=arch=compute_90,code=sm_90 -gencode=arch=compute_120,code=sm_120 -gencode=arch=compute_120,code=compute_120
+REM Multi-arch fat binary covering Turing through Blackwell.
+REM Override GPU_ARCH for a single-arch build (faster compile).
+if "%GPU_ARCH%"=="" set GPU_ARCH=-gencode=arch=compute_75,code=sm_75 -gencode=arch=compute_80,code=sm_80 -gencode=arch=compute_86,code=sm_86 -gencode=arch=compute_89,code=sm_89 -gencode=arch=compute_90,code=sm_90 -gencode=arch=compute_120,code=sm_120 -gencode=arch=compute_120,code=compute_120
 
 REM Adjust if your VS install differs.
 if "%VCVARS%"=="" set VCVARS=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat
