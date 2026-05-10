@@ -159,3 +159,13 @@ consensus boundary. See [`ALGORITHM_SPEC.md` §11](ALGORITHM_SPEC.md#11-tari-int
 - [ ] Tari multi-algo selection integration
 - [ ] Optimized CUDA kernel (warp-coop DAG, shmem scratchpad)
 - [ ] OpenCL implementation for AMD/Intel
+
+---
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Bundled reference primitives (BLAKE2b,
+ChaCha20, AES round, Argon2id) are public-domain or CC0/Apache-2.0 and
+remain so under MIT. The intent is full open-source auditability — fork
+it, break it, propose changes via PR, run your own bench results and
+submit them as JSON files in `bench/results/`.
