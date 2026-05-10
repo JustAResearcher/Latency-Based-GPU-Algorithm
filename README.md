@@ -1,6 +1,10 @@
 # GPUx — ASIC-resistant PoW for GPUs
 
-**Status:** v0.1 community testing draft
+[![Build & Release](https://github.com/JustAResearcher/Latency-Based-GPU-Algorithm/actions/workflows/build.yml/badge.svg)](https://github.com/JustAResearcher/Latency-Based-GPU-Algorithm/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Latest Release](https://img.shields.io/github/v/release/JustAResearcher/Latency-Based-GPU-Algorithm)](https://github.com/JustAResearcher/Latency-Based-GPU-Algorithm/releases/latest)
+
+**Status:** v0.1.5 community testing
 **Target:** Replacement for Cuckaroo29 (C29) in Tari (XTM)
 **Goal:** GPU-native, ASIC-resistant proof-of-work; low power; cheap verifier.
 
