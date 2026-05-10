@@ -146,7 +146,7 @@ bandwidth ceiling. Argon2id is run *only at epoch-transition time*
 **Generation cost** (one-time, per epoch):
 - Single CPU core: ~22 minutes for 2 GiB
 - Multi-core CPU (16 threads): ~1.5–9 minutes (varies by OpenMP runtime)
-- GPU port (planned v0.2): ~10 seconds
+- GPU (RTX 5090 measured): **32.5 seconds** (256 K threads × 1024 batches; each thread 8 KiB working memory in global)
 
 **Comparison to Ethash**: Ethash is also DAG-based but with a *fixed*
 access pattern (4 reads per iter, 64 iters, deterministic mix) AND a
@@ -276,7 +276,7 @@ These are the failure modes a hostile reviewer should be looking for:
 | v0.1   | Spec, reference + CUDA, RTX 5090 baseline (ChaCha20-DAG)        | ✓ done |
 | v0.1.5 | Argon2id-DAG (recompute resistance), reference + KAT regenerated | ✓ done |
 | v0.1.5 | GPU mining still passes KAT (DAG generated CPU-side, uploaded)   | ✓ done |
-| v0.2   | GPU Argon2id port (cuts epoch transition from minutes to seconds) | not started |
+| v0.2   | GPU Argon2id port (cuts epoch transition from minutes to seconds) | ✓ done — 32.5 s on RTX 5090 |
 | v0.2   | Cross-arch determinism on NVIDIA (5 archs)                       | community testing |
 | v0.2   | Cross-vendor on AMD/Intel (OpenCL impl)                          | not started |
 | v0.3   | Optimized CUDA mining kernel (warp-coop DAG, shmem scratchpad)   | post-testing |

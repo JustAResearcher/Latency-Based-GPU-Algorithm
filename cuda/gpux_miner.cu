@@ -74,30 +74,52 @@ static void program_to_device(const gpux_program* src, DeviceOp* dst) {
     }
 }
 
-/* ---- DAG: generate on CPU (Argon2id) then upload to GPU.
- * Future v0.2 will port Argon2id to a CUDA kernel; for v0.1.5 testing we
- * pay the one-time CPU cost (~few minutes per epoch on a multi-core box). */
-static void generate_dag_gpu(uint64_t* d_dag, const uint8_t epoch_seed[32]) {
-    fprintf(stderr, "[dag] generating 2 GiB DAG on CPU (Argon2id, OpenMP)...\n");
-    double t0 = now_sec();
-    uint64_t* h_dag = (uint64_t*)malloc(GPUX_DAG_BYTES);
-    if (!h_dag) { fprintf(stderr, "[dag] OOM allocating host DAG\n"); exit(2); }
-    gpux_generate_dag(h_dag, epoch_seed);
-    double t1 = now_sec();
-    fprintf(stderr, "[dag] CPU gen in %.1f s; uploading to GPU...\n", t1 - t0);
+/* ---- DAG: generate on GPU using Argon2id ----
+ * Each thread computes one DAG entry via Argon2id(epoch_seed, salt=LE64(idx)).
+ * Working memory: 8 KiB per thread in global, batched. */
 
-    /* Upload in chunks for progress visibility on slow PCIe. */
-    const size_t chunk = 256 * 1024 * 1024;  /* 256 MiB */
-    for (size_t off = 0; off < GPUX_DAG_BYTES; off += chunk) {
-        size_t n = (GPUX_DAG_BYTES - off > chunk) ? chunk : (GPUX_DAG_BYTES - off);
-        CUDA_CHECK(cudaMemcpy((uint8_t*)d_dag + off,
-                              (const uint8_t*)h_dag + off,
-                              n, cudaMemcpyHostToDevice));
+#include "argon2_device.cuh"
+
+static void generate_dag_gpu(uint64_t* d_dag, const uint8_t epoch_seed[32]) {
+    /* Decide batch size based on free VRAM (DAG already allocated by caller). */
+    size_t free_b = 0, total_b = 0;
+    CUDA_CHECK(cudaMemGetInfo(&free_b, &total_b));
+    /* Reserve ~256 MiB for safety/scratchpad/etc. */
+    size_t budget = (free_b > (size_t)256 * 1024 * 1024) ? free_b - (size_t)256 * 1024 * 1024 : free_b / 2;
+    /* Each thread needs 8 KiB working memory. */
+    const size_t per_thread = (size_t)A2_M_BLOCKS * A2_BLOCK_BYTES;
+    uint32_t batch = (uint32_t)(budget / per_thread);
+    /* Cap and round to power-friendly size. */
+    if (batch > (uint32_t)262144) batch = 262144;     /* up to 256K threads/launch */
+    if (batch < (uint32_t)8192)   batch = 8192;
+    batch = (batch / 256) * 256;
+
+    uint8_t* d_seed = nullptr;
+    uint8_t* d_workmem = nullptr;
+    CUDA_CHECK(cudaMalloc(&d_seed, 32));
+    CUDA_CHECK(cudaMemcpy(d_seed, epoch_seed, 32, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&d_workmem, (size_t)batch * per_thread));
+
+    fprintf(stderr, "[dag] generating 2 GiB DAG on GPU (Argon2id, batch=%u, workmem=%.1f MiB)...\n",
+            batch, batch * (per_thread / (1024.0 * 1024.0)));
+    double t0 = now_sec();
+
+    const int tpb = 64;
+    for (uint64_t base = 0; base < GPUX_DAG_QWORDS; base += batch) {
+        uint64_t end = base + batch;
+        if (end > GPUX_DAG_QWORDS) end = GPUX_DAG_QWORDS;
+        uint32_t n = (uint32_t)(end - base);
+        int blocks = (n + tpb - 1) / tpb;
+        gpux_dag_argon2_kernel<<<blocks, tpb>>>(d_seed, d_dag, d_workmem, base, n);
+        CUDA_CHECK(cudaGetLastError());
     }
-    free(h_dag);
-    double t2 = now_sec();
-    fprintf(stderr, "[dag] uploaded in %.2f s; total DAG ready in %.1f s\n",
-            t2 - t1, t2 - t0);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    double t1 = now_sec();
+    fprintf(stderr, "[dag] generated in %.2f s (%.0f MB/s effective)\n",
+            t1 - t0, (GPUX_DAG_BYTES / (1024.0 * 1024.0)) / (t1 - t0));
+
+    cudaFree(d_seed);
+    cudaFree(d_workmem);
 }
 
 /* ============================================================
